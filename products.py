@@ -1,5 +1,25 @@
+import json
+import os 
+fichier_json = "produits.json"
 produits_list = []
 produits_keys = ["id","description","Quantite","Prix"]
+
+###### JSON HANDLING ######
+
+def charger_produits():
+    global produits_list
+    if os.path.exists(fichier_json):
+        with open(fichier_json, "r", encoding="utf-8") as file: #with ... as : is better and safer, no need to close the file every time , it does it auto file.close()
+            produits_list = json.load(file)
+    else:
+        produits_list = []
+
+def sauvegarder_produits():
+    with open(fichier_json,"w",encoding="utf-8") as file:
+        json.dump(produits_list,file, indent=4, ensure_ascii=False) #indent4 is for formatting and each line gets 4 spaces --- ensure_ascii to keep special words from converting to eg: /33abx
+
+###### JSON HANDLING ######
+
 
 def ajt_produits():
     produit = {}
@@ -9,7 +29,8 @@ def ajt_produits():
             valeur_key = int(valeur_key)
         produit[key]=valeur_key
     produits_list.append(produit)
-
+    sauvegarder_produits()
+ 
 def modif_produits():
     id_disponible = []
     print("Produits Disponibles: ")
@@ -27,7 +48,8 @@ def modif_produits():
                     if new_key in ["id","Quantite","Prix"]:
                         new_key_valeur = int(new_key_valeur)
                     produit[new_key]=new_key_valeur
-                    
+                sauvegarder_produits()
+
 
 def supprimer_produits():
     id_disponible = []
@@ -41,12 +63,13 @@ def supprimer_produits():
     else:
         for index, produit in enumerate(produits_list):
             if produit["id"] == choisire_produit_supprimer:
-                del produits_list[index]
-                break
+                sure = input("Vous etes sur de supprimer? Oui/Non : ")
+                sure = sure.lower()
+                if sure == "oui":
+                    del produits_list[index]
+                    sauvegarder_produits()
+                    break
+                else:
+                    print("Votre Produit n'est pas supprimer")
 
-ajt_produits()
-print(produits_list)
-modif_produits()
-print(produits_list)
-supprimer_produits()
-print(produits_list)
+
